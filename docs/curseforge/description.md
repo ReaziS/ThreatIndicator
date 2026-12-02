@@ -33,7 +33,7 @@ Paste into the project settings on CurseForge. Not part of the addon.
 Everything is in one window with a live preview (`/ti`):
 
 - under or over the health bar, gap, sideways shift, width, height (by default 1.5× thinner than the health bar);
-- rounded capsule or rectangle, 3D cylinder or flat fill, glass highlight, border, opacity, spark, smooth animation;
+- rounded capsule or rectangle, 3D cylinder or flat fill, glass highlight, border, soft shadow, opacity, spark, smooth animation;
 - every colour, the zone thresholds, zone shading and divider lines;
 - show only in combat, only in a group, hide on enemies that are on you, skip trivial enemies.
 

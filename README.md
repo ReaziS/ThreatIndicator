@@ -33,7 +33,7 @@ Made for **World of Warcraft: Forever 1.60.1** (interface 16001) and the default
 | General | on/off, colour direction, role, only in combat, only in a group, hide on enemies that are on you, skip trivial (grey) enemies, refresh rate |
 | Colors | 3 zones or gradient, gradient steps, where the middle and the last zone start, all three colours, background, zone shading and its strength, divider lines (width, colour), the tank's insecure-hold colour |
 | Size & position | under or over the health bar, gap, sideways shift, width (% of the health bar and extra pixels), height (auto = health bar / 1.5, or fixed), draw level |
-| Look | capsule or rectangle, cylinder (3D) or flat fill, glass highlight and its strength, border (width, colour), opacity, spark at the fill edge, smooth fill animation |
+| Look | capsule or rectangle, cylinder (3D) or flat fill, glass highlight and its strength, border (width, colour), soft shadow (on/off, size, shift, colour), opacity, spark at the fill edge, smooth fill animation |
 | Text & effects | threat %, text position, font size, outline, text colour, lead on target, warning pulse (threshold, colour) |
 
 Tick "Samples on real nameplates" (or type `/ti test`) to draw sample bars on the enemies around you and tune the look without a fight.

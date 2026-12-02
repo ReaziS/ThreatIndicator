@@ -43,14 +43,18 @@ end
 
 local WHITE = { w = 1, h = 1, [0] = { 1, 1, 1, 1 } }
 local T = {}
-for _, n in ipairs({ "Disc", "CylDisc", "CylMid", "GlossDisc", "GlossMid" }) do T[n] = readTGA("Media/" .. n .. ".tga") end
+for _, n in ipairs({ "Disc", "CylDisc", "CylMid", "GlossDisc", "GlossMid", "GlowDisc", "GlowMid" }) do T[n] = readTGA("Media/" .. n .. ".tga") end
 
 -------------------------------------------------------------------------------
 -- Canvas
 -------------------------------------------------------------------------------
 local W, H = 440, 200
 local canvas = {}
-for i = 0, W * H - 1 do canvas[i] = { 0.16, 0.17, 0.2 } end
+for i = 0, W * H - 1 do
+    local y = math.floor(i / W)
+    local t = y / H                          -- a dusty ground, lighter at the top
+    canvas[i] = { 0.52 - 0.14 * t, 0.47 - 0.13 * t, 0.38 - 0.10 * t }
+end
 
 local function blend(x, y, c, a)
     if x < 0 or y < 0 or x >= W or y >= H or a <= 0 then return end
@@ -103,12 +107,15 @@ end
 
 local GREEN, YELLOW, RED = { 0.20, 0.86, 0.33 }, { 1.00, 0.80, 0.10 }, { 0.95, 0.22, 0.20 }
 
-local MID_AT, HIGH_AT, TINT = 70, 100, 0.30
+local MID_AT, HIGH_AT, TINT, SHADOW = 70, 100, 0.30, 4
 
 -- One bar as the addon draws it: border, track, zone shades, fill, gloss, dividers.
 -- colors = { low, mid, high } in the bar's direction.
 local function bar(x, y, w, h, pct, colors, bw)
+    -- the shadow is drawn first, under the border
     local function at(t) return x + h / 2 + (w - h) * t / 100 end
+    local s = SHADOW * bw / 1.5   -- shadow spread (scaled with the bar)
+    capsule(x - s, y - s + bw / 1.5, w + 2 * s, h + 2 * s, T.GlowDisc, T.GlowMid, { 0, 0, 0 }, 0.65)
     capsule(x - bw, y - bw, w + 2 * bw, h + 2 * bw, T.Disc, WHITE, { 0, 0, 0 }, 0.9)
     capsule(x, y, w, h, T.Disc, WHITE, { 0.05, 0.05, 0.06 }, 0.7)
     capsule(x, y, w, h, T.CylDisc, T.CylMid, colors[1], TINT, at(MID_AT))
