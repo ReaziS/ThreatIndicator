@@ -123,6 +123,14 @@ function frameMethods:SetEnabled(v) self._enabled = v end
 function frameMethods:SetChecked(v) self._checked = v and true or false end
 function frameMethods:GetChecked() return self._checked end
 function frameMethods:SetText(t) self._text = t end
+function frameMethods:GetText() return self._text or "" end
+-- EditBox
+function frameMethods:SetAutoFocus() end
+function frameMethods:SetMaxLetters() end
+function frameMethods:SetFocus() self._focus = true end
+function frameMethods:ClearFocus() self._focus = false end
+function frameMethods:HighlightText() self._highlight = true end
+function frameMethods:SetCursorPosition() end
 function frameMethods:SetScale(s) self._scale = s end
 function frameMethods:GetEffectiveScale() return 1 end
 function frameMethods:SetAlphaFromBoolean(b, t, f)
@@ -223,6 +231,7 @@ function M.new(opts)
     env.InCombatLockdown = function() return state.inCombat or false end
     env.IsInGroup = function() return state.inGroup end
     env.UnitExists = function(u) return state.units[u] ~= nil end
+    env.UnitGUID = function(u) local d = state.units[u]; return d and d.guid end
     env.UnitClass = function(u) local d = state.units[u]; return d and d.class, d and d.class end
     env.UnitCanAttack = function(_, u) local d = state.units[u]; return d ~= nil and d.hostile ~= false end
     env.UnitIsDead = function(u) local d = state.units[u]; return d and d.dead or false end

@@ -69,7 +69,8 @@ SLASH_THREATINDICATOR1 = "/threatindicator"
 SLASH_THREATINDICATOR2 = "/ti"
 SlashCmdList.THREATINDICATOR = function(msg)
     ns.Trace("slash " .. tostring(msg))
-    local cmd = (msg or ""):lower():match("^%s*(%S*)")
+    local cmd, rest = (msg or ""):match("^%s*(%S*)%s*(.-)%s*$")
+    cmd = (cmd or ""):lower()
     if cmd == "" or cmd == "config" or cmd == "options" then
         ns.OpenOptions()
     elseif cmd == "test" then
@@ -83,6 +84,29 @@ SlashCmdList.THREATINDICATOR = function(msg)
         ns.Print(cmd == "on" and L.ON or L.OFF)
     elseif cmd == "debug" then
         debugReport()
+    elseif cmd == "profile" or cmd == "profiles" then
+        -- No name: list. A name: switch to it, or create it (copy of the current one).
+        if rest == "" then
+            ns.Print(string.format(L.MSG_LIST, table.concat(ns.ProfileNames(), ", "), ns.profile))
+        elseif ns.root.profiles[rest] then
+            ns.UseProfile(rest)
+            ns.Print(string.format(L.MSG_SWITCHED, rest))
+        else
+            local made, why = ns.CreateProfile(rest)
+            if made then ns.Print(string.format(L.MSG_CREATED, made))
+            else ns.Print(L["ERR_" .. tostring(why)]) end
+        end
+    elseif cmd == "export" then
+        ns.OpenOptions("profiles")
+    elseif cmd == "import" then
+        local ok, info = ns.ImportProfile(rest)
+        if not ok then
+            ns.Print(L["ERR_" .. tostring(info)])
+        else
+            local text = string.format(L.MSG_IMPORTED, ns.profile)
+            if info and info > 0 then text = text .. string.format(L.MSG_SKIPPED, info) end
+            ns.Print(text)
+        end
     else
         ns.Print(L.HELP)
     end

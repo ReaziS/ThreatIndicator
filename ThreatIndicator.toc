@@ -10,6 +10,7 @@
 ## IconTexture: Interface\AddOns\ThreatIndicator\Media\Icon
 
 Core.lua
+Profiles.lua
 Locale.lua
 Threat.lua
 Bar.lua

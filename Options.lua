@@ -330,7 +330,128 @@ local TABS = {
         local note = label(p, COL2 + 4, -104, L.PULSE_NOTE, "GameFontDisableSmall")
         note:SetWidth(270)
     end },
+    { "TAB_PROFILES", function(p) ns.BuildProfilesTab(p) end },
 }
+
+-------------------------------------------------------------------------------
+-- Profiles tab: switch, create, delete; export and import one line.
+-------------------------------------------------------------------------------
+local function editBox(parent, x, y, w)
+    local ok, e = pcall(CreateFrame, "EditBox", nil, parent, "InputBoxTemplate")
+    if not ok or not e then
+        -- No template on this client: a plain box with a dark background.
+        e = CreateFrame("EditBox", nil, parent)
+        if e.SetFontObject then e:SetFontObject("ChatFontNormal") end
+        local bg = e:CreateTexture(nil, "BACKGROUND")
+        bg:SetPoint("TOPLEFT", -4, 2)
+        bg:SetPoint("BOTTOMRIGHT", 4, -2)
+        bg:SetColorTexture(0, 0, 0, 0.6)
+    end
+    e:SetSize(w, 20)
+    e:SetPoint("TOPLEFT", x + 8, y)
+    e:SetAutoFocus(false)
+    if e.SetMaxLetters then e:SetMaxLetters(0) end
+    e:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+    e:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+    return e
+end
+
+function ns.BuildProfilesTab(p)
+    local status = label(p, COL2 + 4, -168, "", "GameFontHighlightSmall")
+    status:SetWidth(280)
+    local function report(msg)
+        status:SetText(msg)
+        ns.Print(msg)
+    end
+    local function fail(reason) report("|cffff6666" .. (L["ERR_" .. tostring(reason)] or tostring(reason)) .. "|r") end
+
+    -- Active profile: < name >
+    label(p, 4, 0, L.PROFILE_ACTIVE, "GameFontNormalSmall")
+    local prev = button(p, "<", 24)
+    prev:SetPoint("TOPLEFT", 2, -14)
+    local current = p:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    current:SetPoint("LEFT", prev, "RIGHT", 6, 0)
+    current:SetWidth(200)
+    local nextB = button(p, ">", 24)
+    nextB:SetPoint("LEFT", current, "RIGHT", 6, 0)
+    local function step(d)
+        local names, idx = ns.ProfileNames(), 1
+        for i, n in ipairs(names) do if n == ns.profile then idx = i end end
+        local name = names[(idx - 1 + d) % #names + 1]
+        if name ~= ns.profile and ns.UseProfile(name) then report(string.format(L.MSG_SWITCHED, name)) end
+    end
+    prev:SetScript("OnClick", function() step(-1) end)
+    nextB:SetScript("OnClick", function() step(1) end)
+    onRefresh(function() current:SetText(ns.profile) end)
+
+    -- New profile.
+    label(p, 4, -54, L.PROFILE_NEW_NAME, "GameFontNormalSmall")
+    local nameBox = editBox(p, 0, -70, 200)
+    local create = button(p, L.PROFILE_CREATE, 210)
+    create:SetPoint("TOPLEFT", 4, -96)
+    create:SetScript("OnClick", function()
+        local made, why = ns.CreateProfile(nameBox:GetText())
+        if not made then return fail(why) end
+        nameBox:SetText("")
+        report(string.format(L.MSG_CREATED, made))
+    end)
+
+    -- Delete (two clicks).
+    local del = button(p, L.PROFILE_DELETE, 210)
+    del:SetPoint("TOPLEFT", 4, -126)
+    local armed = false
+    local function disarm() armed = false del:SetText(L.PROFILE_DELETE) end
+    del:SetScript("OnClick", function()
+        if not armed then
+            armed = true
+            del:SetText(L.PROFILE_DELETE_CONFIRM)
+            if C_Timer and C_Timer.After then C_Timer.After(3, disarm) end
+            return
+        end
+        disarm()
+        local name = ns.profile
+        if ns.DeleteProfile(name) then report(string.format(L.MSG_DELETED, name)) else fail("last") end
+    end)
+    onRefresh(disarm)
+
+    local note = label(p, 4, -162, L.PROFILE_NOTE, "GameFontDisableSmall")
+    note:SetWidth(280)
+
+    -- Export: a read-only line, selected on click.
+    label(p, COL2 + 4, 0, L.EXPORT, "GameFontNormalSmall")
+    local out = editBox(p, COL2, -16, 270)
+    local line = ""
+    out:SetScript("OnTextChanged", function(self, user) if user then self:SetText(line) self:HighlightText() end end)
+    out:SetScript("OnEditFocusGained", function(self) self:HighlightText() end)
+    local sel = button(p, L.EXPORT_SELECT, 100)
+    sel:SetPoint("TOPLEFT", COL2 + 4, -40)
+    sel:SetScript("OnClick", function() out:SetFocus() out:HighlightText() end)
+    onRefresh(function()
+        line = ns.ExportProfile()
+        out:SetText(line)
+        if out.SetCursorPosition then out:SetCursorPosition(0) end
+    end)
+    ns.SelectExport = function() out:SetFocus() out:HighlightText() end
+
+    -- Import: paste a line, then into this profile or as a new one (named on the left).
+    label(p, COL2 + 4, -82, L.IMPORT, "GameFontNormalSmall")
+    local inBox = editBox(p, COL2, -98, 270)
+    local function import(asNew)
+        local ok, info = ns.ImportProfile(inBox:GetText(), asNew and nameBox:GetText() or nil)
+        if not ok then return fail(info) end
+        inBox:SetText("")
+        if asNew then nameBox:SetText("") end
+        local msg = string.format(L.MSG_IMPORTED, ns.profile)
+        if info and info > 0 then msg = msg .. string.format(L.MSG_SKIPPED, info) end
+        report(msg)
+    end
+    local here = button(p, L.IMPORT_HERE, 136)
+    here:SetPoint("TOPLEFT", COL2 + 4, -124)
+    here:SetScript("OnClick", function() import(false) end)
+    local asNew = button(p, L.IMPORT_NEW, 136)
+    asNew:SetPoint("LEFT", here, "RIGHT", 6, 0)
+    asNew:SetScript("OnClick", function() import(true) end)
+end
 
 local function build()
     ns.Trace("options build")
@@ -386,9 +507,9 @@ local function build()
     end
     local x = 16
     for i, def in ipairs(TABS) do
-        local b = button(win, L[def[1]], 116)
+        local b = button(win, L[def[1]], 96)
         b:SetPoint("TOPLEFT", x, -178)
-        x = x + 120
+        x = x + 100
         b:SetScript("OnClick", function() select(i) end)
         tabs[i] = b
         local page = CreateFrame("Frame", nil, win)
@@ -398,6 +519,7 @@ local function build()
         pages[i] = page
     end
     select(1)
+    win.selectTab = select
 
     local reset = button(win, L.RESET, 130)
     reset:SetPoint("BOTTOMLEFT", 16, 14)
@@ -409,8 +531,15 @@ local function build()
     win:SetScript("OnShow", refreshAll)
 end
 
-function ns.OpenOptions()
+-- Toggles the window; with `tab` ("profiles") it opens on that tab.
+function ns.OpenOptions(tab)
     if not win then build() end
+    if tab == "profiles" then
+        win:Show()
+        win.selectTab(#TABS)
+        if ns.SelectExport then ns.SelectExport() end
+        return
+    end
     if win:IsShown() then win:Hide() else win:Show() end
 end
 

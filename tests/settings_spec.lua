@@ -5,9 +5,11 @@ local mock = H.mock
 return {
     { "defaults fill a new install", function()
         local ns, env = H.boot()
-        H.eq(env.ThreatIndicatorDB.colorMode, "adaptive")
-        H.eq(env.ThreatIndicatorDB.anchor, "below")
-        H.eq(env.ThreatIndicatorDB.heightDiv, 1.5)
+        local p = env.ThreatIndicatorDB.profiles.Default
+        H.eq(ns.profile, "Default")
+        H.eq(p.colorMode, "adaptive")
+        H.eq(p.anchor, "below")
+        H.eq(p.heightDiv, 1.5)
     end },
     { "bad saved values are replaced, good ones kept", function()
         local ns = H.boot({ savedDB = { anchor = "sideways", offsetY = 7, colorGreen = { 1 }, midAt = 95, highAt = 90 } })
@@ -93,7 +95,7 @@ return {
         H.eq(env.ThreatIndicatorDB.diag[1].step, "bar look")
         H.ok(env._state.chat[#env._state.chat]:find("SomeProtectedCall", 1, true))
         local ns2 = H.boot({ savedDB = env.ThreatIndicatorDB })
-        H.eq(#ns2.db.diag, 1, "kept across reload")
+        H.eq(#ns2.root.diag, 1, "kept across reload")
     end },
     { "russian client gets russian text", function()
         local ns = H.boot({ locale = "ruRU" })

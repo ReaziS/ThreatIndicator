@@ -171,15 +171,50 @@ end
 -------------------------------------------------------------------------------
 -- Settings
 -------------------------------------------------------------------------------
-function ns.LoadDB()
-    if type(ThreatIndicatorDB) ~= "table" then ThreatIndicatorDB = {} end
-    local db = ThreatIndicatorDB
+-- Saved data (ThreatIndicatorDB):
+--   profiles  name -> settings table (the keys of ns.DEFAULTS)
+--   chars     character GUID -> name of the profile it uses
+--   diag      notes about blocked actions
+-- ns.db is the active profile's settings; ns.root the whole table.
+ns.DEFAULT_PROFILE = "Default"
+
+-- Fills missing or broken values of a settings table from the defaults.
+function ns.FillDefaults(p)
     for k, d in pairs(ns.DEFAULTS) do
-        if valid(k, db[k]) == nil then db[k] = copy(d) end
+        if valid(k, p[k]) == nil then p[k] = copy(d) end
     end
-    if db.midAt >= db.highAt then db.midAt, db.highAt = ns.DEFAULTS.midAt, ns.DEFAULTS.highAt end
-    ns.db = db
-    return db
+    for k in pairs(p) do
+        if ns.DEFAULTS[k] == nil then p[k] = nil end
+    end
+    if p.midAt >= p.highAt then p.midAt, p.highAt = ns.DEFAULTS.midAt, ns.DEFAULTS.highAt end
+    return p
+end
+
+function ns.LoadDB()
+    local root = ThreatIndicatorDB
+    if type(root) ~= "table" then root = {} end
+    if type(root.profiles) ~= "table" then
+        -- First run, or version 0.1.0 which kept one flat set of settings:
+        -- that set becomes the "Default" profile.
+        local flat = root
+        root = { profiles = {}, chars = {} }
+        if type(flat.diag) == "table" then root.diag = flat.diag end
+        local p = {}
+        for k in pairs(ns.DEFAULTS) do p[k] = flat[k] end
+        root.profiles[ns.DEFAULT_PROFILE] = p
+    end
+    if type(root.chars) ~= "table" then root.chars = {} end
+    for name, p in pairs(root.profiles) do
+        if type(name) ~= "string" or name == "" or type(p) ~= "table" then root.profiles[name] = nil end
+    end
+    if next(root.profiles) == nil then root.profiles[ns.DEFAULT_PROFILE] = {} end
+    for key, name in pairs(root.chars) do
+        if type(name) ~= "string" or not root.profiles[name] then root.chars[key] = nil end
+    end
+    ThreatIndicatorDB = root
+    ns.root = root
+    ns.SelectProfile(ns.ProfileForChar())
+    return ns.db
 end
 
 function ns.Set(key, value)
@@ -194,10 +229,6 @@ function ns.Set(key, value)
     return true
 end
 
-function ns.Reset()
-    for k, d in pairs(ns.DEFAULTS) do ns.db[k] = copy(d) end
-    ns:Fire("SETTINGS_CHANGED")
-end
 
 -------------------------------------------------------------------------------
 -- Role: are we looking at threat as a tank?
@@ -274,7 +305,7 @@ function ns.Trace(step) ns.trace = step end
 
 local function noteBlocked(event, addon, func)
     if addon ~= ADDON then return end
-    local db = ns.db or ThreatIndicatorDB
+    local db = ns.root or ThreatIndicatorDB
     local entry = {
         event = event, func = tostring(func), step = ns.trace,
         combat = InCombatLockdown and InCombatLockdown() or false,
@@ -306,6 +337,9 @@ boot:SetScript("OnEvent", function(self, event, name)
         ns:Fire("DB_READY")
     elseif event == "PLAYER_LOGIN" then
         ns.Trace("login")
+        -- The character may only be known now: use its own profile.
+        local name = ns.ProfileForChar()
+        if name ~= ns.profile then ns.SelectProfile(name) ns:Fire("SETTINGS_CHANGED") end
         ns:Fire("LOGIN")
     end
 end)

@@ -20,7 +20,7 @@ end
 function H.boot(opts)
     opts = opts or {}
     local env = mock.new(opts)
-    env._state.units.player = { class = opts.class or "MAGE" }
+    env._state.units.player = { class = opts.class or "MAGE", guid = opts.guid or "Player-1" }
     env._state.role = opts.role
     local ns = {}
     for _, file in ipairs(tocFiles()) do
