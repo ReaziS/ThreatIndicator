@@ -35,6 +35,11 @@ Made for **World of Warcraft: Forever 1.60.1** (interface 16001) and the default
 | Size & position | under or over the health bar, gap, sideways shift, width (% of the health bar and extra pixels), height (auto = health bar / 1.5, or fixed), draw level |
 | Look | capsule or rectangle, cylinder (3D) or flat fill, glass highlight and its strength, border (width, colour), soft shadow (on/off, size, shift, colour), opacity, spark at the fill edge, smooth fill animation |
 | Text & effects | threat %, text position, font size, outline, text colour, lead on target, warning pulse (threshold, colour) |
+| Profiles | switch, create (as a copy of the current one) and delete profiles; export the profile as one line, import a line into this profile or as a new one |
+
+### Profiles and sharing
+
+Each character remembers its own profile, so a tank and a healer on the same account can each keep their own look. Your settings fit in one line such as `TI1:colorMode=g2r;widthPct=27:1a2b3c4d`: only what differs from the defaults is written, and a checksum catches a line that got cut. Paste it into the Profiles tab (or `/ti import <line>`) to load it, or share it with a friend.
 
 Tick "Samples on real nameplates" (or type `/ti test`) to draw sample bars on the enemies around you and tune the look without a fight.
 
@@ -44,6 +49,9 @@ Tick "Samples on real nameplates" (or type `/ti test`) to draw sample bars on th
 | `/ti test` | sample bars on nameplates on/off |
 | `/ti on`, `/ti off` | turn the addon on / off |
 | `/ti reset` | reset every setting |
+| `/ti profile` | list profiles; `/ti profile <name>` switches to it or creates it |
+| `/ti export` | opens the Profiles tab with the export line selected, ready to copy |
+| `/ti import <line>` | imports a line into the current profile |
 | `/ti debug` | a short report for bug reports (client API, hidden values, the target's reading and the colour it should have) |
 
 ## How it works on Forever

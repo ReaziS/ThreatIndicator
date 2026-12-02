@@ -10,5 +10,6 @@ First version.
 - Zones visible ahead of the fill: a faint shade of each zone on the empty bar and divider lines at the thresholds.
 - Warning pulse, threat % text (with your lead on target and focus), spark at the fill edge, smooth fill.
 - Soft shadow around the bar (size, shift and colour adjustable, can be turned off).
+- Profiles: one per character, create / switch / delete, and a one-line export / import string. Settings saved by an earlier build move into the "Default" profile.
 - Settings window with a live preview and five tabs; samples on real nameplates (/threatindicator test).
 - Works while WoW Forever hides threat numbers in combat: the game draws and compares them.

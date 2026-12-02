@@ -35,7 +35,8 @@ Everything is in one window with a live preview (`/ti`):
 - under or over the health bar, gap, sideways shift, width, height (by default 1.5× thinner than the health bar);
 - rounded capsule or rectangle, 3D cylinder or flat fill, glass highlight, border, soft shadow, opacity, spark, smooth animation;
 - every colour, the zone thresholds, zone shading and divider lines;
-- show only in combat, only in a group, hide on enemies that are on you, skip trivial enemies.
+- show only in combat, only in a group, hide on enemies that are on you, skip trivial enemies;
+- profiles per character, and a one-line export / import to back up or share your setup.
 
 Type `/ti test` to put sample bars on the enemies around you and tune the look without a fight.
 
@@ -45,6 +46,8 @@ Type `/ti test` to put sample bars on the enemies around you and tune the look w
 - `/ti test`: sample bars on nameplates
 - `/ti on` / `/ti off`: turn it on or off
 - `/ti reset`: back to defaults
+- `/ti profile [name]`: list, switch to or create a profile
+- `/ti export`, `/ti import <line>`: share your settings as one line
 - `/ti debug`: a short report to attach to bug reports
 
 ### Good to know
