@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- Tank: on every enemy you hold (not only the target), the bar shows your margin over the closest player in the group; yellow when they get near, pulse when they are about to take it.
+- Tank: enemies fighting your group that you have no threat on get an empty, pulsing bar.
+- Both in General, on by default.
+
 ## 0.1.0
 
 First version.
