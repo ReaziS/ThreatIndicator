@@ -525,7 +525,7 @@ local function setGate(g, v)
 end
 
 -- mode, value, status, isTanking, lead as returned by ns.ReadThreat.
-function Bar:Show(mode, value, status, isTanking, lead)
+function Bar:Show(mode, value, status, isTanking, lead, margin)
     local db = ns.db
     if mode == "hide" then return self:Hide() end
     -- Only readable values are looked at; secret ones go straight to the game.
@@ -550,7 +550,7 @@ function Bar:Show(mode, value, status, isTanking, lead)
     self.fresh = false
 
     if mode == "plain" then
-        self:PaintPlain(value, status, isTanking)
+        self:PaintPlain(value, status, isTanking, margin)
     else
         self:PaintSecret(value, status)
     end
@@ -561,13 +561,21 @@ function Bar:Show(mode, value, status, isTanking, lead)
     else
         root:SetAlpha(db.alpha)
     end
-    if db.spark then alphaFromBool(self.sparkHolder, isTanking, 0, 1) end
+    if db.spark then
+        if mode == "plain" then
+            self.sparkHolder:SetAlpha((isTanking and value >= 100) and 0 or 1)
+        else
+            alphaFromBool(self.sparkHolder, isTanking, 0, 1)
+        end
+    end
 
     -- Warning pulse. Damage view: from pulseAt until the enemy turns to you.
     -- Tank view: on every enemy you have lost.
     if db.pulse and mode == "plain" then
         -- Readable: decided here, no gate needed.
-        local on = not isTanking and (self.dir == "r2g" or value >= db.pulseAt)
+        -- Tank margin: also when someone is within (100 - pulseAt)% of taking it.
+        local on = (not isTanking and (self.dir == "r2g" or value >= db.pulseAt))
+            or (margin and value <= 100 - db.pulseAt) or false
         self.pulseGate:SetMinMaxValues(0, 1)
         self.pulseGate:SetValue(1)
         self.pulseHolder:SetAlpha(on and 1 or 0)
@@ -602,7 +610,14 @@ end
 
 -- The colour of a readable reading: the last step reached; for a tank holding
 -- the enemy, the hold status decides (insecure = middle, secure = high).
-function Bar:PlainColor(value, status, isTanking)
+function Bar:PlainColor(value, status, isTanking, margin)
+    -- Tank margin on an enemy you hold: secure colour while the closest player
+    -- is below the first threshold's distance, middle colour once they get near
+    -- (or the game says your hold is insecure).
+    if margin then
+        if (self.useStatus and status == 2) or value < ns.db.midAt then return self.holdColors[1] end
+        return self.holdColors[2]
+    end
     local c = self.steps[1][2]
     for _, step in ipairs(self.steps) do
         if value >= step[1] then c = step[2] end
@@ -616,9 +631,9 @@ end
 
 -- Readable values: one layer, tinted from Lua. The gated layers stay hidden,
 -- so nothing depends on the gate trick when it is not needed.
-function Bar:PaintPlain(value, status, isTanking)
+function Bar:PaintPlain(value, status, isTanking, margin)
     local base = self.layers[0]
-    tintPieces(base.pieces, self:PlainColor(value, status, isTanking), 1)
+    tintPieces(base.pieces, self:PlainColor(value, status, isTanking, margin), 1)
     if self.painted ~= "plain" then
         for i = 1, #self.layers do self.layers[i].outer:Hide() end
         for s = 2, 3 do self.statusLayers[s].outer:Hide() end

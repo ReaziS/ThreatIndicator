@@ -247,8 +247,18 @@ function M.new(opts)
         end,
         After = function(_, fn) fn() end,
     }
+    env.IsInRaid = function() return state.inRaid or false end
+    env.GetNumGroupMembers = function() return state.groupSize or 0 end
+    env.UnitIsUnit = function(a, b)
+        local da, db = state.units[a], state.units[b]
+        return da ~= nil and da == db
+    end
+    -- Threat of `who` on `u`: the player's from state.threat, others' from
+    -- state.groupThreat[who][u].
     env.UnitDetailedThreatSituation = function(who, u)
-        local t = state.threat[u]
+        local t
+        if who == "player" then t = state.threat[u]
+        else t = state.groupThreat and state.groupThreat[who] and state.groupThreat[who][u] end
         if not t then return nil end
         if state.secretThreat then
             return M.secret(t.tanking), M.secret(t.status), M.secret(t.scaled), M.secret(t.raw or t.scaled)

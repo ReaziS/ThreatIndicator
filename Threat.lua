@@ -21,6 +21,57 @@ local function plateIs(plate, token)
 end
 ns.PlateIs = plateIs
 
+
+-------------------------------------------------------------------------------
+-- The rest of the group: their threat on an enemy, for the tank view.
+-------------------------------------------------------------------------------
+local roster, rosterAt = {}, nil
+
+-- Party members and their pets, your pet; in a raid the raid members (their
+-- pets are left out to keep it cheap). Rebuilt at most once per frame.
+local function groupUnits()
+    local now = GetTime and GetTime() or 0
+    if rosterAt == now then return roster end
+    rosterAt = now
+    for i = #roster, 1, -1 do roster[i] = nil end
+    if IsInRaid and IsInRaid() then
+        local n = GetNumGroupMembers and GetNumGroupMembers() or 0
+        for i = 1, n do roster[#roster + 1] = "raid" .. i end
+    elseif IsInGroup and IsInGroup() then
+        for i = 1, 4 do
+            roster[#roster + 1] = "party" .. i
+            roster[#roster + 1] = "partypet" .. i
+        end
+    end
+    roster[#roster + 1] = "pet"
+    return roster
+end
+
+local function isPlayer(u)
+    if not UnitIsUnit then return false end
+    local ok, same = pcall(UnitIsUnit, u, "player")
+    return ok and not IsSecret(same) and same and true or false
+end
+
+-- Returns the highest threat (0..100, 100 = pulls it) any other member of the
+-- group has on `unit`, or nil when nobody else is on its list; and whether
+-- anyone of the group is on its list at all. Secret answers are left out.
+local function groupThreat(unit)
+    local top, onList = nil, false
+    for _, m in ipairs(groupUnits()) do
+        local okE, exists = pcall(UnitExists, m)
+        if okE and not IsSecret(exists) and exists and not isPlayer(m) then
+            local ok, _, status, scaled = pcall(UnitDetailedThreatSituation, m, unit)
+            if ok and not IsSecret(status) and not IsSecret(scaled) and status ~= nil then
+                onList = true
+                if type(scaled) == "number" and (top == nil or scaled > top) then top = scaled end
+            end
+        end
+    end
+    return top, onList
+end
+ns.GroupThreat = groupThreat
+
 local function read(unit)
     local ok, isTanking, status, scaled = pcall(UnitDetailedThreatSituation, "player", unit)
     if not ok then return "hide" end
@@ -32,12 +83,15 @@ local function read(unit)
     return "plain", scaled, status, isTanking and true or false
 end
 
--- Returns mode, value, status, isTanking, lead
+-- Returns mode, value, status, isTanking, lead, margin
 --   mode  "hide"   no threat on it (or it cannot be attacked / is dead)
 --         "plain"  readable numbers
 --         "secret" the game hides them; value/status/isTanking may be secret
 --   lead  your lead over the next player in % (only plain, only while you hold
 --         it, only when the game tells it: usually just for target and focus)
+--   margin  true when value is not your threat but your margin on an enemy you
+--         hold (tank view): 100 minus the threat of the closest other player,
+--         so 100 = nobody near, 0 = someone is about to take it
 function ns.ReadThreat(unit, plate)
     if not UnitDetailedThreatSituation then return "hide" end
     local okA, canAttack = pcall(UnitCanAttack, "player", unit)
@@ -53,15 +107,34 @@ function ns.ReadThreat(unit, plate)
     end
     local mode, value, status, isTanking = read(token)
     if mode == "hide" and token ~= unit then mode, value, status, isTanking = read(unit) end
-    if mode ~= "plain" then return mode, value, status, isTanking end
-    if value <= 0 and not isTanking then return "hide" end
+    if mode == "secret" then return mode, value, status, isTanking end
+
+    local tank = ns.IsTank()
+    if mode == "hide" or (value <= 0 and not isTanking) then
+        -- Tank: an enemy fighting your group that you have no threat on is the
+        -- one to grab first. Shown as an empty bar.
+        if tank and ns.db.tankUntouched then
+            local _, onList = groupThreat(unit)
+            if onList then return "plain", 0, 0, false end
+        end
+        return "hide"
+    end
 
     local lead
     if isTanking and UnitThreatPercentageOfLead then
         local ok, l = pcall(UnitThreatPercentageOfLead, "player", token)
         if ok and type(l) == "number" and not IsSecret(l) and l > 0 then lead = l end
     end
-    return mode, value, status, isTanking, lead
+
+    -- Tank holding it: how close the rest of the group is, on every enemy (the
+    -- game gives the lead only for target and focus).
+    local margin
+    if isTanking and tank and ns.db.tankMargin then
+        local top = groupThreat(unit)
+        value = math.max(0, math.min(100, 100 - (top or 0)))
+        margin = true
+    end
+    return mode, value, status, isTanking, lead, margin
 end
 
 -- What the show rules say about this nameplate right now.

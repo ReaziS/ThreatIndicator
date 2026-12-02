@@ -267,6 +267,8 @@ local TABS = {
         checkbox(p, COL2, -56, L.HIDE_HELD, "hideHeld")
         checkbox(p, COL2, -84, L.SKIP_TRIVIAL, "skipTrivial")
         checkbox(p, COL2, -112, L.TARGET_FIRST, "targetFirst")
+        checkbox(p, COL2, -140, L.TANK_MARGIN, "tankMargin")
+        checkbox(p, COL2, -168, L.TANK_UNTOUCHED, "tankUntouched")
     end },
     { "TAB_COLORS", function(p)
         choice(p, 0, 0, L.FILL_MODE, "fillMode", "FILL_")

@@ -101,11 +101,11 @@ local function update(unit)
     if not ns.db.enabled then return bar:Hide() end
     if ns.testing then return bar:Show(sampleFor(bar)) end
     if not ns.Allowed(unit) then return bar:Hide() end
-    local mode, value, status, isTanking, lead = ns.ReadThreat(unit, bar.plate)
+    local mode, value, status, isTanking, lead, margin = ns.ReadThreat(unit, bar.plate)
     local r = ns.report
     if mode == "secret" then r.secretReads = r.secretReads + 1
     elseif mode == "plain" then r.plainReads = r.plainReads + 1 end
-    bar:Show(mode, value, status, isTanking, lead)
+    bar:Show(mode, value, status, isTanking, lead, margin)
 end
 ns.UpdateUnit = update
 

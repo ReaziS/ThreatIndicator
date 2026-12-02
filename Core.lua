@@ -45,6 +45,8 @@ ns.DEFAULTS = {
     onlyGroup = false,
     hideHeld = false,         -- hide on enemies that are on you (for tanks who only want trouble)
     skipTrivial = false,
+    tankMargin = true,        -- tank: on enemies you hold, the bar shows your margin over the closest player
+    tankUntouched = true,     -- tank: show enemies fighting your group that you have no threat on
     targetFirst = true,       -- read the target/focus by their own token (the game says more)
     updateRate = 0.15,        -- seconds between refreshes
 

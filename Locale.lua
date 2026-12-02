@@ -24,6 +24,8 @@ local L = {
     ONLY_GROUP = "Only in a group",
     HIDE_HELD = "Hide on enemies that are on you",
     SKIP_TRIVIAL = "Skip trivial (grey) enemies",
+    TANK_MARGIN = "Tank: on enemies you hold, show how close the group is",
+    TANK_UNTOUCHED = "Tank: show enemies you have no threat on",
     TARGET_FIRST = "Read target and focus by their own token (more precise)",
     UPDATE_RATE = "Refresh every (sec)",
 
@@ -113,6 +115,8 @@ local RU = {
     ONLY_GROUP = "Только в группе",
     HIDE_HELD = "Скрывать на врагах, которые бьют вас",
     SKIP_TRIVIAL = "Пропускать слабых (серых) врагов",
+    TANK_MARGIN = "Танк: на ваших врагах — насколько близко группа",
+    TANK_UNTOUCHED = "Танк: показывать врагов без вашей угрозы",
     TARGET_FIRST = "Цель и фокус читать напрямую (точнее)",
     UPDATE_RATE = "Обновлять каждые (сек)",
 
