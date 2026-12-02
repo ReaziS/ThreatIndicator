@@ -176,6 +176,11 @@ function ns.NewBar(parent)
     -- Border and empty track.
     self.back = CreateFrame("Frame", nil, holder)
     self.back:SetAllPoints(root)
+    -- Soft shadow around the bar: the halo pieces, dark, under everything else,
+    -- around an anchor that can sit a little lower than the bar.
+    self.shadowAnchor = CreateFrame("Frame", nil, self.back)
+    self.shadow = newPieces(self.back, "BACKGROUND", -6)
+    skinPieces(self.shadow, M .. "GlowDisc", M .. "GlowMid")
     self.border = newPieces(self.back, "BACKGROUND", 0)
     self.bg = newPieces(self.back, "BACKGROUND", 2)
     skinPieces(self.border, M .. "Disc", WHITE)
@@ -395,6 +400,18 @@ function Bar:Apply(h)
 
     local cyl = db.fillStyle == "cylinder"
     local disc, mid = cyl and (M .. "CylDisc") or (M .. "Disc"), cyl and (M .. "CylMid") or WHITE
+
+    -- Shadow.
+    if db.shadow and db.shadowSize > 0 then
+        local a = self.shadowAnchor
+        a:ClearAllPoints()
+        a:SetPoint("TOPLEFT", root, "TOPLEFT", 0, db.shadowOffsetY)
+        a:SetPoint("BOTTOMRIGHT", root, "BOTTOMRIGHT", 0, db.shadowOffsetY)
+        placePieces(self.shadow, a, h, db.shadowSize, rect)
+        tintPieces(self.shadow, db.shadowColor)
+    else
+        for i = 1, 3 do self.shadow[i]:Hide() end
+    end
 
     -- Border and track.
     if db.border and db.borderSize > 0 then

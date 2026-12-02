@@ -50,6 +50,8 @@ local L = {
     FILL_STYLE = "Fill", FILLSTYLE_cylinder = "Cylinder (3D)", FILLSTYLE_flat = "Flat",
     GLOSS = "Glass highlight", GLOSS_ALPHA = "Highlight strength",
     BORDER = "Border", BORDER_SIZE = "Border thickness", BORDER_COLOR = "Border",
+    SHADOW = "Shadow around the bar", SHADOW_SIZE = "Shadow size", SHADOW_OFFSET = "Shadow shift (down / up)",
+    SHADOW_COLOR = "Shadow",
     ALPHA = "Opacity", SPARK = "Spark at the fill edge", SMOOTH = "Smooth fill animation",
 
     SHOW_TEXT = "Show threat %", TEXT_POS = "Text position",
@@ -121,6 +123,8 @@ local RU = {
     FILL_STYLE = "Заливка", FILLSTYLE_cylinder = "Цилиндр (объём)", FILLSTYLE_flat = "Плоская",
     GLOSS = "Стеклянный блик", GLOSS_ALPHA = "Сила блика",
     BORDER = "Рамка", BORDER_SIZE = "Толщина рамки", BORDER_COLOR = "Рамка",
+    SHADOW = "Тень вокруг полоски", SHADOW_SIZE = "Размер тени", SHADOW_OFFSET = "Сдвиг тени (вниз / вверх)",
+    SHADOW_COLOR = "Тень",
     ALPHA = "Прозрачность", SPARK = "Искра на краю заливки", SMOOTH = "Плавная анимация заливки",
 
     SHOW_TEXT = "Показывать % угрозы", TEXT_POS = "Место текста",

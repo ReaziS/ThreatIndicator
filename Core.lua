@@ -69,6 +69,10 @@ ns.DEFAULTS = {
     borderSize = 1,
     borderColor = { 0, 0, 0, 0.90 },
     alpha = 1,
+    shadow = true,            -- soft shadow around the bar
+    shadowSize = 4,           -- how far it spreads, in pixels
+    shadowOffsetY = -1,       -- negative = a little below the bar
+    shadowColor = { 0, 0, 0, 0.65 },
     spark = true,
     smooth = true,
 
@@ -105,6 +109,7 @@ ns.RANGES = {
     offsetX = { -100, 100 }, offsetY = { -60, 60 }, widthPct = { 20, 200 }, widthAdd = { -100, 100 },
     heightDiv = { 1, 6 }, height = { 1, 30 }, strataUp = { 0, 50 },
     glossAlpha = { 0, 1 }, borderSize = { 0, 4 }, alpha = { 0.1, 1 },
+    shadowSize = { 1, 12 }, shadowOffsetY = { -6, 6 },
     fontSize = { 6, 24 }, pulseAt = { 10, 100 },
 }
 

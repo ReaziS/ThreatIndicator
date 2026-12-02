@@ -311,6 +311,10 @@ local TABS = {
         swatch(p, COL2, -78, L.BORDER_COLOR, "borderColor")
         checkbox(p, COL2, -106, L.SPARK, "spark")
         checkbox(p, COL2, -134, L.SMOOTH, "smooth")
+        checkbox(p, COL2, -162, L.SHADOW, "shadow")
+        slider(p, COL2, -190, L.SHADOW_SIZE, "shadowSize", 1)
+        slider(p, COL2, -236, L.SHADOW_OFFSET, "shadowOffsetY", 1)
+        swatch(p, COL2, -282, L.SHADOW_COLOR, "shadowColor")
     end },
     { "TAB_TEXT", function(p)
         checkbox(p, 0, 0, L.SHOW_TEXT, "showText")
