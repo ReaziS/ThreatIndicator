@@ -1,7 +1,8 @@
 -- Generates the addon icon: a steel shield (the tank) over a capsule bar in the
 -- three threat zones, on a dark rounded tile.
 --   Media/Icon.tga   128x128, for ## IconTexture in the .toc
---   docs/icon.png    512x512, for CurseForge and GitHub
+--   docs/icon.png    512x512, for GitHub
+--   docs/curseforge/avatar.png  400x400, the CurseForge project avatar
 -- Usage (from the repository root): luajit tools/make_icon.lua
 local bit = require("bit")
 
@@ -186,3 +187,4 @@ end
 
 writeTGA("Media/Icon.tga", 128, render(128))
 writePNG("docs/icon.png", 512, render(512))
+writePNG("docs/curseforge/avatar.png", 400, render(400))
