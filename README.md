@@ -2,75 +2,79 @@
 
 <img src="docs/icon.png" width="96" align="right" alt="icon">
 
-A thin rounded threat bar under (or over) the health bar of every enemy nameplate you have threat on. For **World of Warcraft: Forever 1.60.1** (interface 16001) and the default Blizzard nameplates.
+A thin, rounded threat bar under (or over) the health bar of every enemy nameplate you have threat on. Green, yellow, red, with the zones marked on the bar, so you see danger coming before it arrives.
 
-Тонкая скруглённая полоска угрозы под (или над) полоской здоровья каждого врага, на котором у вас есть угроза.
+Made for **World of Warcraft: Forever 1.60.1** (interface 16001) and the default Blizzard nameplates.
 
 ![preview](docs/preview.png)
 
-## Что показывает
+*Top row: damage / healer view. Second row: tank view. Bottom: one bar up close.*
 
-- **Полоска только на врагах, где у вас есть угроза.** На остальных её нет.
-- **Заполнение** = ваша угроза в процентах, где 100% — момент, когда враг переключается на вас. Игра сама учитывает правило 110% в ближнем и 130% в дальнем бою.
-- **Три зоны цвета** (пороги настраиваются) или **плавный градиент**.
-- **Зоны видны заранее:** пустая часть полоски слегка подсвечена цветами зон, а на порогах стоят линии-разделители. Видно, сколько осталось до опасного уровня.
-- **Три режима направления цвета:**
-  - *всегда зелёный → красный* (ДД и хил: красный значит, что враг на вас);
-  - *всегда красный → зелёный* (танк: зелёный значит, что враг держится на вас);
-  - *по роли* (по умолчанию): танк получает красный → зелёный, ДД и хил — зелёный → красный. Роль определяется автоматически или задаётся вручную.
-- **Для танка:** пока агро ненадёжное (кто-то догоняет), полоса жёлтая. Когда надёжное, зелёная. Это можно отключить.
-- **Пульсация:** ДД и хил видят её с заданного % до момента срыва агро. Танк видит её на каждом враге, которого потерял.
-- **Процент текстом** (по желанию). На вашей цели и фокусе, пока вы держите врага, показывается отрыв от следующего игрока.
+## What it shows
 
-## Настройки
+- **A bar only on enemies you have threat on.** Everything else stays clean.
+- **The fill is your threat**, where 100% is the moment the enemy turns to you. The game works out the 110% melee / 130% ranged rule itself, so the number is right wherever you stand.
+- **Three colour zones** (thresholds are yours to set) or a **smooth gradient**.
+- **Zones visible ahead of the fill.** The empty part of the bar is faintly shaded in each zone's colour, with divider lines at the thresholds, so you can see how close you are to the dangerous part.
+- **Three colour directions:**
+  - *always green → red*: damage and healers. Red means the enemy is on you.
+  - *always red → green*: tanks. Green means the enemy is held on you.
+  - *by role* (default): tanks get red → green, damage and healers get green → red. The role is detected (group role, spec, stance or form) or set by hand.
+- **Tanks:** the bar turns yellow while your hold is insecure (someone is catching up) and green once it is secure. This can be turned off.
+- **Warning pulse.** Damage and healers see it from a threat % you choose until the enemy turns to them. Tanks see it on every enemy they have lost.
+- **Threat % as text** (optional). On your target and focus, while you hold the enemy, it shows your lead over the next player.
 
-`/threatindicator` (или `/ti`) открывает окно с живым предпросмотром. Окно также открывается через Esc → Настройки → Модификации → Threat Indicator.
+## Settings
 
-| Вкладка | Что настраивается |
+`/ti` (or `/threatindicator`) opens the settings window with a live preview. It is also under Esc → Options → AddOns → Threat Indicator.
+
+| Tab | What you can change |
 |---|---|
-| Основное | вкл/выкл, направление цвета, роль, только в бою, только в группе, скрывать на врагах на вас, пропускать серых, частота обновления |
-| Цвета | 3 зоны / градиент, подсветка зон и её яркость, разделители (толщина, цвет), число шагов градиента, пороги средней и последней зоны, все три цвета, цвет фона, жёлтый при ненадёжном агро танка |
-| Размер и место | под / над полоской здоровья, отступ, сдвиг вбок, ширина (% и пиксели), высота (авто = здоровье / 1.5 или фиксированная), уровень отрисовки |
-| Вид | капсула / прямоугольник, цилиндр (объём) / плоская заливка, стеклянный блик и его сила, рамка (толщина, цвет), прозрачность, искра на краю, плавная анимация |
-| Текст и эффекты | % угрозы, место текста, шрифт, обводка, цвет текста, отрыв на цели, пульсация (порог, цвет) |
+| General | on/off, colour direction, role, only in combat, only in a group, hide on enemies that are on you, skip trivial (grey) enemies, refresh rate |
+| Colors | 3 zones or gradient, gradient steps, where the middle and the last zone start, all three colours, background, zone shading and its strength, divider lines (width, colour), the tank's insecure-hold colour |
+| Size & position | under or over the health bar, gap, sideways shift, width (% of the health bar and extra pixels), height (auto = health bar / 1.5, or fixed), draw level |
+| Look | capsule or rectangle, cylinder (3D) or flat fill, glass highlight and its strength, border (width, colour), opacity, spark at the fill edge, smooth fill animation |
+| Text & effects | threat %, text position, font size, outline, text colour, lead on target, warning pulse (threshold, colour) |
 
-Флажок «Образцы на настоящих нейм-плейтах» (или `/threatindicator test`) рисует примеры полосок на видимых врагах, чтобы настроить вид без боя.
+Tick "Samples on real nameplates" (or type `/ti test`) to draw sample bars on the enemies around you and tune the look without a fight.
 
-| Команда | Действие |
+| Command | What it does |
 |---|---|
-| `/threatindicator` | окно настроек |
-| `/threatindicator test` | образцы на нейм-плейтах вкл/выкл |
-| `/threatindicator on`, `off` | включить / выключить |
-| `/threatindicator reset` | сбросить все настройки |
-| `/threatindicator debug` | отчёт для проверки клиента (API, скрытые значения, полоска здоровья цели) |
+| `/ti` | settings window |
+| `/ti test` | sample bars on nameplates on/off |
+| `/ti on`, `/ti off` | turn the addon on / off |
+| `/ti reset` | reset every setting |
+| `/ti debug` | a short report for bug reports (client API, hidden values, the target's reading and the colour it should have) |
 
-## Как это работает на Forever
+## How it works on Forever
 
-В бою Forever может отдавать аддонам значения угрозы как «скрытые» (secret values): Lua не может их сравнивать и считать. Поэтому Threat Indicator ничего не сравнивает сам:
+In combat Forever may hand threat values to addons as hidden ("secret") values: addon code cannot compare them or do arithmetic on them. Threat Indicator never tries to:
 
-- заполнение — это `StatusBar`, которому значение передаётся как есть;
-- цвет выбирают «ворота»: `StatusBar` с крошечным диапазоном (`порог − 0.001 … порог`) либо полный, либо пустой, и рамка-обрезка по краю его заливки открывает слой нужного цвета. Сравнение делает игра;
-- видимость, пульсация и «враг на вас» устроены так же (ворота и `SetAlphaFromBoolean`);
-- текст пишет `SetFormattedText`.
+- The fill is a `StatusBar` that gets the value as it is.
+- The colour is picked by "gates": a `StatusBar` with a tiny range (`threshold − 0.001 … threshold`) is either full or empty, and a clip frame along its fill edge opens the layer of that colour. The game makes the comparison.
+- Visibility, the warning pulse and "is it on you" work the same way (gates and `SetAlphaFromBoolean`).
+- The text is written by `SetFormattedText`.
+- The zone marks are status bars set to the thresholds, so no width is ever measured.
 
-С открытыми значениями код идёт тем же путём, так что поведение одинаковое. Приём подсмотрен у [Threat Box](https://github.com/jonlipin/threat-box) (MIT).
+When the values are readable (out of combat, test mode, the preview), the colour is worked out in Lua and set directly. The gate idea comes from [Threat Box](https://github.com/jonlipin/threat-box) (MIT).
 
-Аддон ничего не записывает в кадры нейм-плейтов Blizzard: свои кадры он только прикрепляет к полоске здоровья (`UnitFrame.HealthBarsContainer.healthBar`). Запрещённые (forbidden) нейм-плейты пропускаются.
+Nothing is written onto Blizzard's nameplate frames: the addon's own frames are only anchored to the health bar (`UnitFrame.HealthBarsContainer.healthBar`). Forbidden nameplates are skipped. If the client ever blocks something the addon does, it says so in chat and keeps a note in its saved data.
 
-### Что проверить в игре (не проверено вне клиента)
+### Still to check in game
 
-1. `/threatindicator debug` в бою по цели: какие значения скрыты (`secret`), есть ли `SetAlphaFromBoolean`, `SetClipsChildren`, интерполяция.
-2. Нейм-плейты врагов в подземелье: появляется ли полоска (`refused plates` в отчёте должно быть 0).
-3. Цвет и заполнение в бою, когда значения скрыты.
-4. Автоопределение роли танка (`tank: true` в отчёте).
+1. `/ti debug` in combat with an enemy targeted: which values are hidden (`secret`), and whether `SetAlphaFromBoolean`, `SetClipsChildren` and fill interpolation exist.
+2. Enemy nameplates in dungeons: the bar should appear (`refused plates` in the report should be 0).
+3. Colours and fill in combat while the values are hidden.
+4. Tank detection (`tank: true` in the report).
 
-## Разработка
+## Development
 
 ```
-luajit tests/run_tests.lua          # тесты (мок клиента со скрытыми значениями)
-luajit tools/make_textures.lua      # пересобрать текстуры в Media/
-luajit tools/render_preview.lua     # docs/preview.png из текстур
-bash tools/package.sh               # dist/ThreatIndicator-<версия>.zip
+luajit tests/run_tests.lua          # tests (a mock client with secret values)
+luajit tools/make_textures.lua      # rebuild the bar textures in Media/
+luajit tools/make_icon.lua          # rebuild the icon and the CurseForge avatar
+luajit tools/render_preview.lua     # docs/preview.png from the textures
+bash tools/package.sh               # dist/ThreatIndicator-<version>.zip
 ```
 
 MIT License.
