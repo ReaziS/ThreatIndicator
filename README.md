@@ -21,6 +21,7 @@ Made for **World of Warcraft: Forever 1.60.1** (interface 16001) and the default
   - *always red → green*: tanks. Green means the enemy is held on you.
   - *by role* (default): tanks get red → green, damage and healers get green → red. The role is detected (group role, spec, stance or form) or set by hand.
 - **Tanks:** the bar turns yellow while your hold is insecure (someone is catching up) and green once it is secure. This can be turned off.
+- **Tanks see the whole pack, not just the target.** On every enemy you hold, the bar shows your margin over the closest player in the group: full = nobody near, shrinking and yellow as someone catches up, pulsing when they are about to take it. Enemies fighting your group that you have no threat on get an empty, pulsing bar. Both can be turned off.
 - **Warning pulse.** Damage and healers see it from a threat % you choose until the enemy turns to them. Tanks see it on every enemy they have lost.
 - **Threat % as text** (optional). On your target and focus, while you hold the enemy, it shows your lead over the next player.
 

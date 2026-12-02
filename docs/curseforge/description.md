@@ -24,6 +24,7 @@ Paste into the project settings on CurseForge. Not part of the addon.
 - **Green, yellow, red.** Three zones with thresholds you choose, or a smooth gradient.
 - **See the danger coming.** The empty part of the bar is faintly shaded in the zone colours, with divider lines where yellow and red begin.
 - **Tank mode.** Colours run the other way for tanks: red while an enemy is not on you, green once you hold it, yellow while your hold is insecure. Pick *by role* (detected automatically), always green → red, or always red → green.
+- **Tanks see every enemy, not just the target:** on each enemy you hold, the bar shows how close the rest of the group is to taking it; enemies fighting your group that you never touched get an empty, pulsing bar.
 - **Warning pulse** before you pull aggro (damage / healers), or on every enemy you have lost (tanks).
 - **Optional threat % text**, with your lead over the next player on your target and focus.
 - **Works in combat on Forever**, where the game hides exact threat numbers from addons: the bar hands them to the game to draw instead of reading them.
@@ -53,5 +54,6 @@ Type `/ti test` to put sample bars on the enemies around you and tune the look w
 ### Good to know
 
 - Made for the default Blizzard nameplates. Other nameplate addons are not supported yet.
-- Precise lead numbers come from the game only for your target and focus. Other enemies you hold read as a full bar.
+- The game gives the % lead text only for your target and focus; on other enemies you hold, the bar's length comes from the group's threat instead.
+- While WoW Forever hides threat numbers in combat, the tank margin and the untouched-enemy bars need readable numbers: when they are hidden, held enemies show a full bar coloured by the hold status.
 - Found a problem? Open an issue on GitHub with the output of `/ti debug`.
