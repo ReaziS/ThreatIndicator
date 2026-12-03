@@ -54,21 +54,25 @@ local function isPlayer(u)
 end
 
 -- Returns the highest threat (0..100, 100 = pulls it) any other member of the
--- group has on `unit`, or nil when nobody else is on its list; and whether
--- anyone of the group is on its list at all. Secret answers are left out.
+-- group has on `unit`, or nil when nobody else is on its list; whether anyone
+-- of the group is on its list at all; and which unit has that highest threat.
+-- Secret answers are left out. A member the enemy is attacking is skipped too:
+-- while you hold it that can only be you (in a raid you are one of raidN).
 local function groupThreat(unit)
-    local top, onList = nil, false
+    local top, onList, who = nil, false, nil
     for _, m in ipairs(groupUnits()) do
         local okE, exists = pcall(UnitExists, m)
         if okE and not IsSecret(exists) and exists and not isPlayer(m) then
-            local ok, _, status, scaled = pcall(UnitDetailedThreatSituation, m, unit)
-            if ok and not IsSecret(status) and not IsSecret(scaled) and status ~= nil then
+            local ok, tanking, status, scaled = pcall(UnitDetailedThreatSituation, m, unit)
+            if ok and not IsSecret(tanking) and not IsSecret(status) and not IsSecret(scaled) and status ~= nil then
                 onList = true
-                if type(scaled) == "number" and (top == nil or scaled > top) then top = scaled end
+                if not tanking and type(scaled) == "number" and (top == nil or scaled > top) then
+                    top, who = scaled, m
+                end
             end
         end
     end
-    return top, onList
+    return top, onList, who
 end
 ns.GroupThreat = groupThreat
 

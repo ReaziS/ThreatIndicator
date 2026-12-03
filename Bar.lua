@@ -611,11 +611,11 @@ end
 -- The colour of a readable reading: the last step reached; for a tank holding
 -- the enemy, the hold status decides (insecure = middle, secure = high).
 function Bar:PlainColor(value, status, isTanking, margin)
-    -- Tank margin on an enemy you hold: secure colour while the closest player
-    -- is below the first threshold's distance, middle colour once they get near
-    -- (or the game says your hold is insecure).
+    -- Tank margin on an enemy you hold: secure colour until the closest player
+    -- reaches the first threshold (midAt % of what pulls it, as in the damage
+    -- view), middle colour from there (or when the game says the hold is insecure).
     if margin then
-        if (self.useStatus and status == 2) or value < ns.db.midAt then return self.holdColors[1] end
+        if (self.useStatus and status == 2) or value <= 100 - ns.db.midAt then return self.holdColors[1] end
         return self.holdColors[2]
     end
     local c = self.steps[1][2]

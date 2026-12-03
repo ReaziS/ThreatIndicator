@@ -40,6 +40,36 @@ return {
         H.near(H.fill(bar), 0.05)
         H.eq(bar.pulseHolder:GetAlpha(), 1, "pulse: about to be taken")
     end },
+    { "held, damage dealers at half the pull threshold: still the secure colour", function()
+        -- 0.2.0 turned yellow from 30% already: wrong on a mob that is clearly on you.
+        local ns, env, bar, others = party()
+        others(55, 40)
+        H.threat(env, "nameplate1", { scaled = 100, status = 3, tanking = true })
+        H.near(H.fill(bar), 0.45)
+        H.sameColor(H.color(bar), ns.db.colorGreen)
+        others(69, 40)
+        H.threat(env, "nameplate1", { scaled = 100, status = 3, tanking = true })
+        H.sameColor(H.color(bar), ns.db.colorGreen, "69%: not yet")
+        others(70, 40)
+        H.threat(env, "nameplate1", { scaled = 100, status = 3, tanking = true })
+        H.sameColor(H.color(bar), ns.db.colorYellow, "70%: the first threshold")
+    end },
+    { "a member the enemy attacks is never the 'closest' (it is you, under another name)", function()
+        local ns, env, bar = party()
+        env._state.groupThreat.party1.nameplate1 = { scaled = 100, status = 3, tanking = true }
+        env._state.groupThreat.party2.nameplate1 = { scaled = 20, status = 0, tanking = false }
+        H.threat(env, "nameplate1", { scaled = 100, status = 3, tanking = true })
+        H.near(H.fill(bar), 0.80)
+        H.sameColor(H.color(bar), ns.db.colorGreen)
+    end },
+    { "debug lists each enemy with what it reads", function()
+        local ns, env, bar, others = party()
+        others(40, nil)
+        H.threat(env, "nameplate1", { scaled = 100, status = 3, tanking = true })
+        env.SlashCmdList.THREATINDICATOR("debug")
+        local last = env._state.chat[#env._state.chat]
+        H.ok(last:find("nameplate1", 1, true) and last:find("margin=true", 1, true) and last:find("closest=", 1, true), last)
+    end },
     { "held solo: full bar", function()
         local _, env, bar = party()
         H.threat(env, "nameplate1", { scaled = 100, status = 3, tanking = true })

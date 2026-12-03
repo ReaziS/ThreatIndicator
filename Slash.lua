@@ -63,6 +63,29 @@ local function debugReport()
             ns.Print("target nameplate: none")
         end
     end
+    -- One line per enemy with a bar: what it reads and, for a tank, who is closest.
+    local n = 0
+    for unit, bar in pairs(ns.activeBars) do
+        if n >= 6 then break end
+        n = n + 1
+        local mode, value, status, isTanking, _, margin = ns.ReadThreat(unit, bar.plate)
+        local top, _, who = ns.GroupThreat(unit)
+        local function show(v)
+            if ns.IsSecret(v) then return "secret" end
+            if type(v) == "number" then return string.format("%.0f", v) end
+            return tostring(v)
+        end
+        local okN, name = pcall(UnitName, unit)
+        if not okN or ns.IsSecret(name) then name = "?" end
+        local whoName = who
+        if who then
+            local okW, wn = pcall(UnitName, who)
+            if okW and type(wn) == "string" and not ns.IsSecret(wn) then whoName = wn end
+        end
+        ns.Print(string.format("%s %s: %s value=%s status=%s tanking=%s margin=%s closest=%s %s",
+            unit, tostring(name), mode, show(value), show(status), show(isTanking), tostring(margin or false),
+            tostring(whoName or "-"), show(top)))
+    end
 end
 
 SLASH_THREATINDICATOR1 = "/threatindicator"
