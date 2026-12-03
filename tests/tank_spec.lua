@@ -28,31 +28,40 @@ return {
         H.near(H.fill(bar), 0.80, "margin over the closest (20%)")
         H.sameColor(H.color(bar), ns.db.colorGreen)
     end },
-    { "held, a damage dealer getting close: bar shrinks, middle colour, then pulse", function()
+    { "held, a damage dealer getting close: bar shrinks, colour stays, then pulse", function()
         local ns, env, bar, others = party()
         others(75, 20)
         H.threat(env, "nameplate1", { scaled = 100, status = 3, tanking = true })
         H.near(H.fill(bar), 0.25)
-        H.sameColor(H.color(bar), ns.db.colorYellow)
+        H.sameColor(H.color(bar), ns.db.colorGreen, "still on you")
         H.eq(bar.pulseHolder:GetAlpha(), 0, "no pulse yet")
         others(95, 20)
         H.threat(env, "nameplate1", { scaled = 100, status = 3, tanking = true })
         H.near(H.fill(bar), 0.05)
         H.eq(bar.pulseHolder:GetAlpha(), 1, "pulse: about to be taken")
     end },
-    { "held, damage dealers at half the pull threshold: still the secure colour", function()
-        -- 0.2.0 turned yellow from 30% already: wrong on a mob that is clearly on you.
+    { "held: the same 'on you' colour as on the target, however close the group is", function()
+        -- 0.2.0 turned yellow when the target was cleared: the mob was still on you.
         local ns, env, bar, others = party()
-        others(55, 40)
+        for _, near in ipairs({ 30, 55, 70, 95 }) do
+            others(near, 10)
+            H.threat(env, "nameplate1", { scaled = 100, status = 3, tanking = true })
+            H.sameColor(H.color(bar), ns.db.colorGreen, near .. "%")
+        end
+        -- Insecure hold (the game's own status) still shows the middle colour.
+        H.threat(env, "nameplate1", { scaled = 100, status = 2, tanking = true })
+        H.sameColor(H.color(bar), ns.db.colorYellow, "insecure")
+    end },
+    { "held in 'always green -> red' mode: red on every enemy on you, target or not", function()
+        local ns, env, bar, others = party()
+        ns.Set("colorMode", "g2r")
+        others(80, 10)
         H.threat(env, "nameplate1", { scaled = 100, status = 3, tanking = true })
-        H.near(H.fill(bar), 0.45)
-        H.sameColor(H.color(bar), ns.db.colorGreen)
-        others(69, 40)
+        H.sameColor(H.color(bar), ns.db.colorRed)
+        env._state.plates.target = env._state.plates.nameplate1
+        env._state.threat.target = { scaled = 100, status = 3, tanking = true }
         H.threat(env, "nameplate1", { scaled = 100, status = 3, tanking = true })
-        H.sameColor(H.color(bar), ns.db.colorGreen, "69%: not yet")
-        others(70, 40)
-        H.threat(env, "nameplate1", { scaled = 100, status = 3, tanking = true })
-        H.sameColor(H.color(bar), ns.db.colorYellow, "70%: the first threshold")
+        H.sameColor(H.color(bar), ns.db.colorRed, "as the target")
     end },
     { "a member the enemy attacks is never the 'closest' (it is you, under another name)", function()
         local ns, env, bar = party()
