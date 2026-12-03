@@ -2,7 +2,7 @@
 ## Title: Threat Indicator
 ## Notes: A thin rounded threat bar under every enemy nameplate you have threat on: green, yellow, red.
 ## Notes-ruRU: Тонкая скруглённая полоска угрозы под каждым врагом, на котором у вас есть угроза: зелёный, жёлтый, красный.
-## Version: 0.2.0
+## Version: 0.2.1
 ## Author: ReaziS
 ## X-License: MIT
 ## X-Website: https://github.com/ReaziS/ThreatIndicator

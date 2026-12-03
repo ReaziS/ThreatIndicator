@@ -13,7 +13,7 @@ local ADDON, ns = ...
 
 ns.NAME = ADDON
 ns.TITLE = "Threat Indicator"
-ns.VERSION = "0.2.0"
+ns.VERSION = "0.2.1"
 ns.MEDIA = "Interface\\AddOns\\" .. ADDON .. "\\Media\\"
 
 -------------------------------------------------------------------------------

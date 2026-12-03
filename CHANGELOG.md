@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+- Tank: every enemy that is on you now shows the "on you" colour, whether it is your target or not (0.2.0 turned it yellow once the target was cleared). How close the group is shows in the bar's length and the pulse only.
+- /ti debug lists each enemy with a bar, with what it reads and who is closest.
+
 ## 0.2.0
 
 - Tank: on every enemy you hold (not only the target), the bar shows your margin over the closest player in the group; yellow when they get near, pulse when they are about to take it.
